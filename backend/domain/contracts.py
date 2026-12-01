@@ -84,3 +84,51 @@ class TrimInput(Input):
 
 class PermitInput(Input):
     trim_check_id: int = Field(gt=0)
+
+
+class AcceptanceReading(Input):
+    reference: Code
+    hull: Code
+    batch: Code
+    fore_g: int = Field(ge=0, le=3000)
+    aft_g: int = Field(ge=0, le=3000)
+    fore_gain_mm: float = Field(ge=0, le=300)
+    aft_gain_mm: float = Field(ge=0, le=300)
+
+
+class AcceptanceCorrection(Input):
+    fore_g: int = Field(ge=0, le=3000)
+    aft_g: int = Field(ge=0, le=3000)
+    fore_gain_mm: float = Field(ge=0, le=300)
+    aft_gain_mm: float = Field(ge=0, le=300)
+
+
+class FitPublish(Input):
+    note: str | None = Field(default=None, max_length=200)
+    references: list[Code] | None = Field(default=None, max_length=300)
+
+    @model_validator(mode="after")
+    def distinct_references(self):
+        if self.references is not None and len(set(self.references)) != len(self.references):
+            raise ValueError("Calibration references must be distinct")
+        return self
+
+
+class CompareRequest(Input):
+    candidate_version: Code
+    batch: Code
+
+
+class Activation(Input):
+    version: Code
+    comparison_id: int = Field(gt=0)
+
+
+class ActivationList(Input):
+    activations: list[Activation] = Field(min_length=1, max_length=20)
+
+    @model_validator(mode="after")
+    def distinct_versions(self):
+        if len({item.version for item in self.activations}) != len(self.activations):
+            raise ValueError("Each version may be activated once per request")
+        return self

@@ -6,4 +6,4 @@ from domain.planning_jobs import analyze
 def run(conn, kind, payload):
     if kind != "estimate_ballast":
         raise DomainError(422, "Unknown ballast planning task")
-    return analyze(conn, payload["trial"])
+    return analyze(conn, payload["trial"], payload["fit_version"])

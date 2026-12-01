@@ -10,9 +10,9 @@ router = APIRouter(tags=["压载实装与开放许可"])
 
 
 @router.post("/basin-trials/{code}/ballast-plans", status_code=202)
-def plan(code: str, _actor=Depends(allow("operator", "admin"))):
+def plan(code: str, actor=Depends(allow("operator", "admin"))):
     with transaction() as conn:
-        return planning_jobs.schedule(conn, code)
+        return planning_jobs.schedule(conn, code, actor["username"])
 
 
 @router.post("/basin-trials/{code}/locked-layouts", status_code=201)
